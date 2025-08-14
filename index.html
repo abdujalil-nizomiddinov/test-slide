@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Slide</title>
+    <style>
+      body {
+        font-family: monospace;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        gap: 10px;
+        background: #000;
+        color: lime;
+        font-weight: bold;
+        letter-spacing: 3px;
+        user-select: none;
+      }
+      input {
+        outline: none;
+      }
+      .slider {
+        display: flex;
+        overflow: hidden;
+        width: 300px;
+        border: 2px solid #fff;
+        border-radius: 5px;
+        color: #000;
+      }
+      .slides {
+        display: flex;
+        transition: transform 0.5s ease;
+      }
+      .slide {
+        min-width: 300px;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+        background: lime;
+        letter-spacing: normal;
+      }
+      button {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Dynamic Slide</h2>
+    <label>
+      Item count:
+      <input type="number" id="totalSlides" value="5" />
+    </label>
+    <label>
+      Move count:
+      <input type="number" id="itemsPerMove" value="1" />
+    </label>
+
+    <div class="slider">
+      <div class="slides" id="slidesContainer"></div>
+    </div>
+
+    <div>
+      <button onclick="prevSlide()">&#60;</button>
+      <button onclick="nextSlide()">&#62;</button>
+    </div>
+
+    <script>
+      let currentIndex = 0;
+      let totalSlides = parseInt(document.getElementById("totalSlides").value);
+      let itemsPerMove = parseInt(
+        document.getElementById("itemsPerMove").value
+      );
+
+      const slidesContainer = document.getElementById("slidesContainer");
+
+      function generateSlides() {
+        slidesContainer.innerHTML = "";
+        for (let i = 1; i <= totalSlides; i++) {
+          const slide = document.createElement("div");
+          slide.className = "slide";
+          slide.textContent = i;
+          slidesContainer.appendChild(slide);
+        }
+        slidesContainer.style.transform = `translateX(0px)`;
+        currentIndex = 0;
+      }
+
+      function updateValues() {
+        totalSlides = parseInt(document.getElementById("totalSlides").value);
+        itemsPerMove = parseInt(document.getElementById("itemsPerMove").value);
+        generateSlides();
+      }
+
+      function nextSlide() {
+        currentIndex += itemsPerMove;
+        if (currentIndex >= totalSlides) {
+          currentIndex = currentIndex - totalSlides;
+        }
+        slidesContainer.style.transform = `translateX(-${
+          300 * currentIndex
+        }px)`;
+      }
+
+      function prevSlide() {
+        currentIndex -= itemsPerMove;
+        if (currentIndex < 0) {
+          currentIndex = totalSlides - itemsPerMove;
+        }
+        slidesContainer.style.transform = `translateX(-${
+          300 * currentIndex
+        }px)`;
+      }
+
+      document
+        .getElementById("totalSlides")
+        .addEventListener("change", updateValues);
+      document
+        .getElementById("itemsPerMove")
+        .addEventListener("change", updateValues);
+
+      generateSlides();
+    </script>
+  </body>
+</html>
