@@ -19,9 +19,6 @@
         letter-spacing: 3px;
         user-select: none;
       }
-      input {
-        outline: none;
-      }
       .slider {
         display: flex;
         overflow: hidden;
@@ -32,7 +29,7 @@
       }
       .slides {
         display: flex;
-        transition: transform 0.5s ease;
+        transition: transform 0.5s;
       }
       .slide {
         min-width: 300px;
@@ -45,86 +42,41 @@
         background: lime;
         letter-spacing: normal;
       }
-      button {
-        cursor: pointer;
-      }
     </style>
   </head>
   <body>
     <h2>Dynamic Slide</h2>
-    <label>
-      Item count:
-      <input type="number" id="totalSlides" value="5" />
-    </label>
-    <label>
-      Move count:
-      <input type="number" id="itemsPerMove" value="1" />
-    </label>
-
-    <div class="slider">
-      <div class="slides" id="slidesContainer"></div>
-    </div>
-
+    <label>Item count: <input type="number" id="totalSlides" value="5" /></label>
+    <label>Move count: <input type="number" id="itemsPerMove" value="1" /></label>
+    <div class="slider"><div class="slides" id="slides"></div></div>
     <div>
-      <button onclick="prevSlide()">&#60;</button>
-      <button onclick="nextSlide()">&#62;</button>
+      <button onclick="move(-1)">&lt;</button>
+      <button onclick="move(1)">&gt;</button>
     </div>
-
     <script>
-      let currentIndex = 0;
-      let totalSlides = parseInt(document.getElementById("totalSlides").value);
-      let itemsPerMove = parseInt(
-        document.getElementById("itemsPerMove").value
-      );
+      const $ = id => document.getElementById(id);
+      let idx = 0, total = +$("totalSlides").value, step = +$("itemsPerMove").value;
+      const slides = $("slides");
 
-      const slidesContainer = document.getElementById("slidesContainer");
-
-      function generateSlides() {
-        slidesContainer.innerHTML = "";
-        for (let i = 1; i <= totalSlides; i++) {
-          const slide = document.createElement("div");
-          slide.className = "slide";
-          slide.textContent = i;
-          slidesContainer.appendChild(slide);
-        }
-        slidesContainer.style.transform = `translateX(0px)`;
-        currentIndex = 0;
+      function setSlides() {
+        slides.innerHTML = Array.from({length: total}, (_,i)=>`<div class="slide">${i+1}</div>`).join('');
+        setTransform(0);
+        idx = 0;
       }
-
-      function updateValues() {
-        totalSlides = parseInt(document.getElementById("totalSlides").value);
-        itemsPerMove = parseInt(document.getElementById("itemsPerMove").value);
-        generateSlides();
+      function setTransform(i) {
+        slides.style.transform = `translateX(-${300*i}px)`;
       }
-
-      function nextSlide() {
-        currentIndex += itemsPerMove;
-        if (currentIndex >= totalSlides) {
-          currentIndex = currentIndex - totalSlides;
-        }
-        slidesContainer.style.transform = `translateX(-${
-          300 * currentIndex
-        }px)`;
+      function update() {
+        total = +$("totalSlides").value;
+        step = +$("itemsPerMove").value;
+        setSlides();
       }
-
-      function prevSlide() {
-        currentIndex -= itemsPerMove;
-        if (currentIndex < 0) {
-          currentIndex = totalSlides - itemsPerMove;
-        }
-        slidesContainer.style.transform = `translateX(-${
-          300 * currentIndex
-        }px)`;
+      function move(dir) {
+        idx = (idx + dir*step + total) % total;
+        setTransform(idx);  
       }
-
-      document
-        .getElementById("totalSlides")
-        .addEventListener("change", updateValues);
-      document
-        .getElementById("itemsPerMove")
-        .addEventListener("change", updateValues);
-
-      generateSlides();
+      $("totalSlides").onchange = $("itemsPerMove").onchange = update;
+      setSlides();
     </script>
   </body>
 </html>
